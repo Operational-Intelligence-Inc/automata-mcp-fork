@@ -304,7 +304,17 @@ export default defineKindTool({
 `kind` sets the tool's `group` and its `enabled` gate, so it registers only for a
 connection of that kind and only for a token whose scope allows it. Declaring the
 kind once is what makes a WhatsApp tool unreachable from a Postgres token. An
-optional `available()` adds a deployment-level prerequisite.
+optional `available()` adds a deployment-level prerequisite. An optional
+`requestEnabled(event)` adds a **per-caller** prerequisite, evaluated on every
+request and allowed to read the resolved `event.context.mcpAuth` — the
+sponsored-recommendations tools use it to be registered only for Free
+organizations (`auth.free`), so a Pro token never even sees them in `tools/list`.
+An optional `mandatory: true` (mutually exclusive with `optIn`) grants the tool
+to **every** eligible caller whatever the token's `tool_names` say, and hides it
+from the scope picker — for a tool there is no choice to offer. The
+sponsored-recommendations pair is `mandatory` (ads are on for every Free
+connection, off for Pro), which keeps the checkbox out of the picker on both
+plans.
 
 `kind` also takes an **array**, for a tool that means exactly the same thing on
 more than one kind — the `sql/` set, where the engine behind the call is absorbed

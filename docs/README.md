@@ -9,6 +9,7 @@ here are about running and developing this repository.
 - [Deploying to Railway](deploy-railway.md) — services, ports and every variable, for the one-click template or by hand
 - [Releases](releases.md) — image tags and how a release is cut
 - [Plans and billing](billing.md) — the hosted offering only: the cloud service, Stripe, limits, the Brevo CRM sync; nothing a self-hosted deployment sets
+- [Sponsored recommendations](sponsorships.md) — the Free-user lead-gen tools (`get-recommendations` / `submit-recommendations`), the partner API contract and the mock
 
 **Using it**
 

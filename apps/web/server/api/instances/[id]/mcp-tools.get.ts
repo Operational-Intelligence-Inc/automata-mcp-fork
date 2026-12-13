@@ -38,6 +38,10 @@ export default defineEventHandler(async (event) => {
   const available = tools
     .filter(tool => typeof tool.name === 'string' && tool.name.length > 0)
     .filter(tool => toolServesKind(tool.name!, kind))
+    // Mandatory tools are always granted and carry no checkbox: leave them out,
+    // so the picker never offers a choice that changes nothing (see `mandatory`
+    // in mcp-kind-tool.ts — the Free-only, sponsored-recommendations pair).
+    .filter(tool => !isMandatoryTool(tool.name!))
 
   return {
     tools: available

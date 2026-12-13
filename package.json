@@ -15,6 +15,7 @@
     "test:pg-guard": "node --test apps/web/test/pg-guard.test.mjs",
     "test:rate-limit": "node --test apps/web/test/mcp-rate-limit.test.mjs",
     "test:analytics": "node --test apps/web/test/analytics-privacy.test.mjs",
+    "test:partner": "node --test apps/web/test/partner-api.test.mjs",
     "test:throttle": "node --test apps/web/test/attempt-log.test.mjs",
     "test:telegram-bridges": "node --test apps/web/test/telegram-bridges.test.mjs",
     "test:telegram-search": "node --test apps/web/test/telegram-search.test.mjs",

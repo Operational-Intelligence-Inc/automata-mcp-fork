@@ -46,6 +46,15 @@ interface McpAuthBase {
    * by its plan. Read on the same query, so it costs nothing. See tool-calls.ts.
    */
   recordToolCalls: boolean
+  /**
+   * Whether the token's organization is on the hosted Free plan. The cloud
+   * service writes `tool_calls_required = NOT is_pro`, so this reads off the
+   * same flag rather than a second column. Gates the sponsored-recommendations
+   * tools, which are Free-only: a Pro organization's token never even sees
+   * them (`requestEnabled` in mcp-kind-tool.ts). Self-hosted organizations
+   * have no flag (there is no plan), so no tool is registered there at all.
+   */
+  free: boolean
 }
 
 /**
@@ -318,6 +327,7 @@ export async function resolveMcpAuth(event: H3Event): Promise<McpAuth | undefine
       max_tool_calls_per_week: record.max_tool_calls_per_week,
     },
     recordToolCalls: telemetryOn(record),
+    free: Boolean(record.tool_calls_required),
   }
 
   let auth: McpAuth

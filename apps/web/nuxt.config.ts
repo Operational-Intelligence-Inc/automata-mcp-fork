@@ -201,6 +201,15 @@ export default defineNuxtConfig({
     webhookUrl: '',
     webhookSecret: '',
 
+    // Hosted offering only: sponsored recommendations for Free users (the
+    // get-recommendations / submit-recommendations MCP tools). Unset, a built-in
+    // mock catalogue is served, so the feature runs before the partner API
+    // exists. Set NUXT_PARTNER_API_URL to call the real API instead; the
+    // optional NUXT_PARTNER_API_KEY rides as a bearer token. See
+    // docs/sponsorships.md.
+    partnerApiUrl: '',
+    partnerApiKey: '',
+
     // The hosted offering only: the cloud service (apps/cloud) that sells plans
     // and owns Stripe. Unset — every self-hosted deployment — means no plans,
     // no limits, no Billing page and no hosted events. See server/utils/cloud.ts

@@ -51,6 +51,7 @@ export type HostedEventType =
   | 'token.revoked'
   | 'plan.changed'
   | 'usage.rollup'
+  | 'lead.submitted'
 
 export interface HostedEvent {
   type: HostedEventType

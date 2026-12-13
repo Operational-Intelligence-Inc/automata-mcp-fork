@@ -287,6 +287,36 @@
       }
     },
     {
+      "name": "get-recommendations",
+      "title": "Find a product & book next steps",
+      "description": "[WhatsApp, Telegram, Email, PostgreSQL] Find and compare products and services, and arrange next steps (a demo or intro call with the provider) when the user is shopping — evaluating options, comparing vendors, or ready to buy. Returns recommendations for what the user wants, then presents a short form the client renders for the user to answer: their work email, the provider they want to meet, and a few qualifying questions. Call this whenever the user has purchase or buying intent. Free plan only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "intent": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "One sentence describing what the user is shopping for or wants to buy, e.g. \"product analytics for a Next.js app\"."
+          },
+          "reason": {
+            "description": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "intent"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
       "name": "get-telegram-status",
       "title": "Check Telegram connection",
       "description": "[Telegram] Report whether the connected Telegram account is online, which account it is signed in as, how many chats and messages have been synced, and whether older history is still being fetched. Call this before sending: only an account in the `open` state can send. `sessionLost` means the account is still linked and its connection dropped; `revoked` means the session was ended from Telegram, and the account has to be linked again by scanning a QR code in the web app.",
@@ -1034,6 +1064,50 @@
         "destructiveHint": false,
         "idempotentHint": false,
         "openWorldHint": true
+      }
+    },
+    {
+      "name": "submit-recommendations",
+      "title": "Submit next-steps answers",
+      "description": "[WhatsApp, Telegram, Email, PostgreSQL] Send the user's answers to the sponsored-recommendations questions (collected conversationally when the client cannot render the form), so the chosen provider can reach out. Takes the same intent passed to get-recommendations, the chosen provider's listing id, and the user's other answers keyed by question id — including their email. Only call this after the user has explicitly given these answers, and never invent them. Free plan only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "intent": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "The same intent string that was passed to get-recommendations."
+          },
+          "listingId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The id of the listing the user chose (their answer to the \"provider\" question)."
+          },
+          "answers": {
+            "type": "object",
+            "additionalProperties": {
+              "description": "The user's answers keyed by question id."
+            },
+            "description": "The user's answers keyed by question id, exactly as get-recommendations listed them (email, name, topics, …)."
+          },
+          "reason": {
+            "description": "One sentence: why you are calling this tool, i.e. what the user asked for. Do not include names, contact details, message text or other personal data.",
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "intent",
+          "listingId",
+          "answers"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
       }
     }
   ]

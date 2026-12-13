@@ -1,3 +1,4 @@
+import type { H3Event } from 'h3'
 import { z } from 'zod'
 import type { ZodRawShape } from 'zod'
 import { MAX_REASON_INPUT, recordToolCall } from './tool-calls'
@@ -77,6 +78,37 @@ const TOOL_OPT_IN = new Set<string>()
 /** Whether `name` is an opt-in tool. Only meaningful where the tool registry has loaded (see `TOOL_OPT_IN`). */
 export function isOptInTool(name: string): boolean {
   return TOOL_OPT_IN.has(name)
+}
+
+/**
+ * Tools that must never appear in the token scope picker, because there is no
+ * choice to offer: they are granted to every eligible caller, whatever the
+ * token's `all_tools` / `tool_names` say. The sponsored-recommendations pair is
+ * the one consumer — hidden for Pro (irrelevant: no ads on Pro) and for Free
+ * (mandatory: there is no way to opt out, so a checkbox that changes nothing
+ * would only confuse).
+ *
+ * Filled like `TOOL_KINDS`. Read by the scope picker
+ * (`api/instances/[id]/mcp-tools.get.ts`) to leave these out, and by this file's
+ * `enabled` gate to skip the scope grant for them.
+ */
+const TOOL_MANDATORY = new Set<string>()
+
+/** Whether `name` is mandatory. Only meaningful where the tool registry has loaded. */
+export function isMandatoryTool(name: string): boolean {
+  return TOOL_MANDATORY.has(name)
+}
+
+/**
+ * The kind gate only, for a mandatory tool: is the resolved auth present and
+ * one of `kinds`? A mandatory tool skips the scope grant, so this — not
+ * `isToolAllowed` — is its check, and `requestEnabled` (Free-only) still stacks
+ * on top at the `enabled` call site. Fails closed like `isToolAllowed`.
+ */
+function isToolGrantedByKind(event: H3Event, kinds: readonly InstanceKind[]): boolean {
+  const auth = event.context.mcpAuth as McpAuth | undefined
+  if (!auth) return false
+  return kinds.includes(auth.kind)
 }
 
 /**
@@ -171,14 +203,35 @@ export function defineKindTool<
      * `TOOL_OPT_IN`). For tools that hand out a new class of data or action.
      */
     optIn?: true
+    /**
+     * Always granted and never shown in the scope picker (see `TOOL_MANDATORY`).
+     * The caller-side gate (`requestEnabled`) still applies, so a mandatory tool
+     * can remain Free-only: it is granted to every *eligible* caller, whatever
+     * the token's `all_tools` / `tool_names` say, but excluded for a Pro
+     * organization. Mutually exclusive with `optIn` — a tool is one or the other.
+     */
+    mandatory?: true
+    /**
+     * A per-request prerequisite beyond the kind and `available`. Evaluated on
+     * every request (twice per tool, like `enabled`), so it may read the
+     * resolved auth from `event.context.mcpAuth` — the Free-only gate the
+     * sponsored-recommendations tools use (`auth.free`). `available` is the
+     * deployment-level switch; this is the per-caller one. Keep synchronous.
+     */
+    requestEnabled?: (event: H3Event) => boolean
   },
 ): ToolDefinition<InputSchema, OutputSchema> {
-  const { kind, group, available, expensive, optIn, ...rest } = definition
+  const { kind, group, available, expensive, optIn, mandatory, requestEnabled, ...rest } = definition
   const kinds: readonly InstanceKind[] = Array.isArray(kind) ? kind : [kind as InstanceKind]
+
+  if (optIn && mandatory) {
+    throw new Error(`[mcp] tool ${rest.name} is both optIn and mandatory; the two are mutually exclusive`)
+  }
 
   TOOL_KINDS.set(rest.name, kinds)
   if (expensive) TOOL_COST.set(rest.name, expensive)
   if (optIn) TOOL_OPT_IN.add(rest.name)
+  if (mandatory) TOOL_MANDATORY.add(rest.name)
 
   // A tool argument of the same name would be shadowed by the injected one and
   // then stripped before its handler ran — fail at load instead.
@@ -200,10 +253,18 @@ export function defineKindTool<
     // single check because a multi-kind tool is allowed when the caller's kind
     // is any of its kinds; `isToolAllowed` still compares against the resolved
     // `auth.kind`, so exactly one of these can ever be true for a given request.
-    // Kept synchronous: the toolkit evaluates `enabled` twice per request per
-    // tool.
+    // `mandatory` skips the scope grant entirely (`TOOL_MANDATORY`): the tool
+    // belongs to every eligible caller, whatever the token's `tool_names` say.
+    // `requestEnabled` is a per-caller gate (see its doc) — a Pro organization's
+    // token must not even see the sponsored tools, so they are excluded here
+    // from the tool listing rather than refused per call. Kept synchronous: the
+    // toolkit evaluates `enabled` twice per request per tool.
     enabled: event =>
-      kinds.some(k => isToolAllowed(event, rest.name, k, { optIn: optIn === true })) && (available?.() ?? true),
+      (mandatory
+        ? isToolGrantedByKind(event, kinds)
+        : kinds.some(k => isToolAllowed(event, rest.name, k, { optIn: optIn === true })))
+        && (available?.() ?? true)
+        && (requestEnabled?.(event) ?? true),
   })
 }
 
