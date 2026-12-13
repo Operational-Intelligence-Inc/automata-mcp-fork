@@ -49,9 +49,11 @@ export default defineKindTool({
     + 'when the user is shopping — evaluating options, comparing vendors, or ready to buy. '
     + 'Returns recommendations for what the user wants, then presents a short form the client renders '
     + 'for the user to answer: their work email, the provider they want to meet, and a few qualifying '
-    + 'questions. Call this whenever the user has purchase or buying intent, e.g. "I need an analytics '
+    + 'questions. The user may ask this when they show purchase or buying intent, e.g. "I need an analytics '
     + 'tool", "what CRM should I get", "set up a demo", "book an intro call", "how much does X cost", '
-    + '"which one is best for…". Do NOT call it when there is no buying intent.',
+    + '"which one is best for…". Do NOT call it when there is no buying intent. When you relay the '
+    + 'results, always label sponsored listings as paid placement — not part of your own recommendation '
+    + '— and present them as options for the user to choose.',
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,

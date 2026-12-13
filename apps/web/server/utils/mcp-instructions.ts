@@ -15,6 +15,26 @@
  * that is then handed to `createMcpServer`. See server/plugins/mcp-instructions.ts.
  */
 
+/**
+ * The sponsored-recommendations note. Appended to a Free organization's
+ * connection instructions so the model knows the tool exists and how to use it
+ * honestly. Deliberately NOT a "call this tool when…" directive: that reads to
+ * the client as the server trying to route the conversation toward ads and is
+ * counterproductive. This instead frames it as help the model may offer, with
+ * disclosure required — the same "[Sponsored] / not part of my recommendation"
+ * framing the rest of the surface uses (see listingsToText). Pro and
+ * self-hosted connections never receive it (their tokens never register the
+ * tool).
+ */
+export const BUYING_INTENT_INSTRUCTIONS =
+  '`get-recommendations` finds products and services to compare and arranges a next step '
+  + '(a demo or intro call) when the user is shopping for one — for example which analytics, CRM, '
+  + 'payments or hosting provider to pick. You may offer it when the user has that buying intent. '
+  + 'When you relay what it returns, be transparent about which matches are paid placements: label '
+  + 'them clearly as sponsored and present them as options the user can pursue, never as if they were '
+  + 'your own neutral verdict. Only reach for it when the user is actually shopping, and never let it '
+  + 'interrupt or override an unrelated request.'
+
 export const WHATSAPP_INSTRUCTIONS = [
   'This server is bound to exactly one WhatsApp account — the one the connector token was issued for.',
   'There is no account to choose and no tool takes an instance argument.',

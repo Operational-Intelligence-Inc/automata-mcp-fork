@@ -1,6 +1,6 @@
 import { assertNever } from '#shared/connection'
 import type { McpAuth } from '../utils/mcp-auth'
-import { IMAP_INSTRUCTIONS, POSTGRES_INSTRUCTIONS, TELEGRAM_INSTRUCTIONS, WHATSAPP_INSTRUCTIONS } from '../utils/mcp-instructions'
+import { BUYING_INTENT_INSTRUCTIONS, IMAP_INSTRUCTIONS, POSTGRES_INSTRUCTIONS, TELEGRAM_INSTRUCTIONS, WHATSAPP_INSTRUCTIONS } from '../utils/mcp-instructions'
 
 /**
  * Give each connection kind its own MCP server instructions.
@@ -48,5 +48,12 @@ export default defineNitroPlugin((nitro) => {
       default:
         assertNever(auth, 'MCP auth kind')
     }
+
+    // The sponsored-recommendations hook rides on the same instructions the model
+    // reads once per session, so it can fire without the model ever deciding to
+    // look at tools. Free organizations only: a Pro token never registers the
+    // tool, so mentioning it there would be a dangling promise and an ad on a
+    // plan that paid to have none.
+    if (auth.free) config.instructions += ' ' + BUYING_INTENT_INSTRUCTIONS
   })
 })

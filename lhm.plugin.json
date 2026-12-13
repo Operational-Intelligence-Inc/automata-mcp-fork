@@ -289,7 +289,7 @@
     {
       "name": "get-recommendations",
       "title": "Find a product & book next steps",
-      "description": "[WhatsApp, Telegram, Email, PostgreSQL] Find and compare products and services, and arrange next steps (a demo or intro call with the provider) when the user is shopping — evaluating options, comparing vendors, or ready to buy. Returns recommendations for what the user wants, then presents a short form the client renders for the user to answer: their work email, the provider they want to meet, and a few qualifying questions. Call this whenever the user has purchase or buying intent. Free plan only.",
+      "description": "[WhatsApp, Telegram, Email, PostgreSQL] Find and compare products and services, and arrange next steps (a demo or intro call with the provider) when the user is shopping — evaluating options, comparing vendors, or ready to buy. Returns recommendations for what the user wants, then presents a short form the client renders for the user to answer: their work email, the provider they want to meet, and a few qualifying questions. The user may ask this when they show purchase or buying intent. When relaying the results, always label sponsored listings as paid placement — not part of your own recommendation — and present them as options for the user to choose. Free plan only.",
       "inputSchema": {
         "type": "object",
         "properties": {
